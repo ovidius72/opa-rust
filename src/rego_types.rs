@@ -1,40 +1,40 @@
 pub mod rego_types {
+    use std::collections::HashMap;
+
+    use crate::opa_compile_response_parser::opa_compile_response_parser::OpaCompilerResponseParser;
     use crate::rego_exp::rego_exp::RegoExp;
     use crate::rego_ref::rego_ref::RegoRef;
     use crate::rego_rule::rego_rule::RegoRule;
-    use crate::rego_term::rego_term::OpaCompilerResponseParser;
-
-    struct Record {
-        key: String,
-        value: String,
-    }
-    impl Clone for Record {
-        fn clone(&self) -> Self {
-            Record {
-                key: self.key.clone(),
-                value: self.value.clone(),
-            }
-        }
-    }
 
     pub enum RegoValue {
-        string(String),
-        boolean(bool),
+        String(String),
+        Boolean(bool),
         None,
-        number(i8),
-        any(Vec<String>),
-        record(Record),
+        Number(i8),
+        Any(Vec<String>),
+        Record(HashMap<String, String>),
+    }
+
+    impl std::fmt::Debug for RegoValue {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "{:?}", self)
+        }
+    }
+    impl std::fmt::Display for RegoValue {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "{:?}", self)
+        }
     }
 
     impl Clone for RegoValue {
         fn clone(&self) -> Self {
             match self {
-                RegoValue::string(s) => RegoValue::string(s.clone()),
-                RegoValue::boolean(b) => RegoValue::boolean(*b),
+                RegoValue::String(s) => RegoValue::String(s.clone()),
+                RegoValue::Boolean(b) => RegoValue::Boolean(*b),
                 RegoValue::None => RegoValue::None,
-                RegoValue::number(n) => RegoValue::number(*n),
-                RegoValue::any(v) => RegoValue::any(v.clone()),
-                RegoValue::record(r) => RegoValue::record(r.clone()),
+                RegoValue::Number(n) => RegoValue::Number(*n),
+                RegoValue::Any(v) => RegoValue::Any(v.clone()),
+                RegoValue::Record(r) => RegoValue::Record(r.clone()),
             }
         }
     }
@@ -44,20 +44,20 @@ pub mod rego_types {
     }
     pub struct RegoRuleOption {
         pub name: Option<String>,
-        pub fullName: Option<String>,
-        pub isDefault: Option<bool>,
+        pub full_name: Option<String>,
+        pub is_default: Option<bool>,
         pub value: Option<RegoValue>,
         pub expressions: Option<Vec<RegoExp>>,
-        pub isCompleteEvaluated: Option<bool>,
+        pub is_complete_evaluated: Option<bool>,
         pub parser: Option<OpaCompilerResponseParser>,
     }
 
     pub struct CompleteRuleResult {
-        fullName: String,
+        full_name: String,
         name: String,
         value: RegoValue,
-        isCompleteEvaluated: bool,
-        residualRules: Option<Vec<RegoRule>>,
+        is_complete_evaluated: bool,
+        residual_rules: Option<Vec<RegoRule>>,
     }
 
     pub enum RegoTermValue {
@@ -73,6 +73,6 @@ pub mod rego_types {
         }
     }
     fn build() {
-        let v = RegoTermValue::Value(RegoValue::string("Ciao".to_string()));
+        let v = RegoTermValue::Value(RegoValue::String("Ciao".to_string()));
     }
 }

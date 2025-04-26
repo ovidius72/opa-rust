@@ -5,23 +5,24 @@ pub mod rego_term {
     };
 
     // TODO: TO BE DONE
-    pub struct OpaCompilerResponseParser {
-        value: String,
-    }
-    impl Clone for OpaCompilerResponseParser {
-        fn clone(&self) -> Self {
-            OpaCompilerResponseParser {
-                value: self.value.clone(),
-            }
-        }
-    }
+    // pub struct OpaCompilerResponseParser {
+    //     value: String,
+    // }
+    // impl Clone for OpaCompilerResponseParser {
+    //     fn clone(&self) -> Self {
+    //         OpaCompilerResponseParser {
+    //             value: self.value.clone(),
+    //         }
+    //     }
+    // }
 
     pub struct RegoTerm {
-        kind: String,
-        raw_kind: String,
-        value: RegoTermValue,
-        parser: OpaCompilerResponseParser,
+        pub kind: String,
+        pub raw_kind: String,
+        pub value: RegoTermValue,
+        pub parser: OpaCompilerResponseParser,
     }
+
     impl Clone for RegoTerm {
         fn clone(&self) -> Self {
             RegoTerm {
@@ -58,6 +59,7 @@ pub mod rego_term {
         }
     }
 
+    // IMPLEMENTATION
     impl RegoTerm {
         pub fn from(
             kind: String,
@@ -66,32 +68,116 @@ pub mod rego_term {
             raw_kind: String,
         ) -> RegoTerm {
             RegoTerm {
-                kind: kind,
-                raw_kind: raw_kind,
-                parser: parser,
-                value: value,
+                kind,
+                raw_kind,
+                parser,
+                value,
+            }
+        }
+
+        pub fn parse_from_data(data: RegoTerm) -> RegoTerm {
+            match data {
+                RegoTerm { kind, value, .. } => {
+                    return RegoTerm {
+                        kind,
+                        value,
+                        ..data
+                    }
+                }
+                _ => panic!("Error parsing RegoTerm"),
+            }
+            if data.kind == "ref" {
+                let r = RegoRef::parse_from_data(data.value);
+            }
+        }
+
+        pub fn as_string(&self) -> String {
+            match &self.value {
+                RegoTermValue::Ref(r) => r.full_ref_string(None),
+                RegoTermValue::Value(v) => v.to_string(),
             }
         }
 
         pub fn is_ref(&self) -> bool {
-            match (self.value) {
+            match self.value {
                 RegoTermValue::Ref(_) => true,
                 _ => false,
             }
         }
+
         pub fn get_ref(self) -> RegoRef {
-            if (self.is_ref()) {
-                return RegoRef::new(self.value);
+            match self.value {
+                RegoTermValue::Ref(r) => {
+                    return r;
+                }
+                _ => panic!("Term {} is not a ref", self.raw_kind),
             }
         }
-        pub fn getValue(&self) -> RegoValue {
-            let is_ref = self.is_ref();
+
+        pub fn has_collection_lookup(&self) -> bool {
+            match &self.value {
+                RegoTermValue::Ref(r) => r.has_collection_lookup(),
+                _ => false,
+            }
         }
-        // pub fn parse_from_data(data: RegoTermKind) -> RegoTerm {
-        //     if (data == RegoTermKind::Ref) {
-        //         let r = RegoRef::parse_from_data(data);
-        //         return RegoTerm::from(data);
-        //     }
-        // }
+
+        pub fn is_simple_collection_lookup(&self) -> bool {
+            match &self.value {
+                RegoTermValue::Ref(r) => r.is_simple_collection_lookup(),
+                _ => false,
+            }
+        }
+
+        pub fn is_resolve_as_collection_value(&self) -> bool {
+            match &self.value {
+                RegoTermValue::Ref(r) => r.is_resolve_as_collection_value(),
+                _ => false,
+            }
+        }
+
+        pub fn full_ref_string(&self) -> String {
+            match &self.value {
+                RegoTermValue::Ref(r) => r.full_ref_string(None),
+                _ => panic!("Tried to call `full_ref_string` on a non ref term"),
+            }
+        }
+
+        pub fn ref_string(&self, removal_prefix: Option<Vec<String>>) -> String {
+            match &self.value {
+                RegoTermValue::Ref(r) => r.ref_string(removal_prefix),
+                _ => panic!("Tried to call `refString` on a non ref term"),
+            }
+        }
+
+        pub fn as_operator(&self) -> Option<String> {
+            match &self.value {
+                RegoTermValue::Ref(r) => r.as_operator(),
+                _ => panic!("Tried to call `as_operator` on a non ref term"),
+            }
+        }
+
+        pub fn is_operator(&self) -> bool {
+            match &self.value {
+                RegoTermValue::Ref(r) => r.is_operator(),
+                _ => false,
+            }
+        }
+
+        pub fn get_value(&self) -> Option<RegoValue> {
+            match &self.value {
+                RegoTermValue::Value(v) => Some(v.clone()),
+                _ => {
+                    let is_operator = self.is_operator();
+                    if is_operator {
+                        return None;
+                    }
+                    let full_name = self.full_ref_string();
+                    let result = self.parser.complete_rule_results[&full_name];
+                    if is_some(result) {
+                        returl.value
+                    }
+                }
+            }
+        }
     }
 }

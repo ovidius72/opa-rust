@@ -7,24 +7,24 @@ pub mod rego_rule {
 
     pub struct RegoRule {
         name: String,
-        fullName: String,
-        isDefault: bool,
+        full_name: String,
+        is_default: bool,
         value: RegoValue,
         expressions: Vec<RegoExp>,
-        isMatched: bool,
-        isCompleteEvaluated: bool,
+        is_matched: bool,
+        is_complete_evaluated: bool,
         parser: OpaCompilerResponseParser,
     }
     impl Clone for RegoRule {
         fn clone(&self) -> Self {
             RegoRule {
                 name: self.name.clone(),
-                fullName: self.fullName.clone(),
-                isDefault: self.isDefault,
+                full_name: self.full_name.clone(),
+                is_default: self.is_default,
                 value: self.value.clone(),
                 expressions: self.expressions.clone(),
-                isMatched: self.isMatched,
-                isCompleteEvaluated: self.isCompleteEvaluated,
+                is_matched: self.is_matched,
+                is_complete_evaluated: self.is_complete_evaluated,
                 parser: self.parser.clone(),
             }
         }
@@ -35,20 +35,20 @@ pub mod rego_rule {
             if options.name.is_none() {
                 panic!("Rule name cannot be null")
             }
-            if options.fullName.is_none() {
+            if options.full_name.is_none() {
                 panic!("Rule full name cannot be null")
             }
             if options.parser.is_none() {
                 panic!("Parser cannot be undefined.")
             }
             return RegoRule {
-                isCompleteEvaluated: false,
+                is_complete_evaluated: false,
                 name: options.name.unwrap_or_else(|| "".to_string()),
-                fullName: options.fullName.unwrap_or_else(|| "".to_string()),
-                isDefault: options.isDefault.unwrap_or_else(|| false),
-                value: options.value.unwrap_or_else(|| RegoValue::boolean(true)),
+                full_name: options.full_name.unwrap_or_else(|| "".to_string()),
+                is_default: options.is_default.unwrap_or_else(|| false),
+                value: options.value.unwrap_or_else(|| RegoValue::Boolean(true)),
                 expressions: options.expressions.unwrap_or_else(|| Vec::new()),
-                isMatched: false,
+                is_matched: false,
                 parser: options.parser.unwrap(),
             };
         }
