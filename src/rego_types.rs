@@ -53,17 +53,30 @@ pub mod rego_types {
     }
 
     pub struct CompleteRuleResult {
-        full_name: String,
-        name: String,
-        value: RegoValue,
-        is_complete_evaluated: bool,
-        residual_rules: Option<Vec<RegoRule>>,
+        pub full_name: String,
+        pub name: String,
+        pub value: RegoValue,
+        pub is_complete_evaluated: bool,
+        pub residual_rules: Option<Vec<RegoRule>>,
+    }
+
+    impl Clone for CompleteRuleResult {
+        fn clone(&self) -> Self {
+            CompleteRuleResult {
+                full_name: self.full_name.clone(),
+                name: self.name.clone(),
+                value: self.value.clone(),
+                is_complete_evaluated: self.is_complete_evaluated,
+                residual_rules: self.residual_rules.clone(),
+            }
+        }
     }
 
     pub enum RegoTermValue {
         Ref(RegoRef),
         Value(RegoValue),
     }
+
     impl Clone for RegoTermValue {
         fn clone(&self) -> Self {
             match self {
@@ -72,6 +85,7 @@ pub mod rego_types {
             }
         }
     }
+
     fn build() {
         let v = RegoTermValue::Value(RegoValue::String("Ciao".to_string()));
     }

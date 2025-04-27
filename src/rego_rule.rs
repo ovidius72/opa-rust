@@ -1,20 +1,19 @@
 pub mod rego_rule {
     use crate::{
-        rego_exp::rego_exp::RegoExp,
-        rego_term::rego_term::OpaCompilerResponseParser,
-        rego_types::rego_types::{RegoRuleOption, RegoValue},
+        opa_compile_response_parser::opa_compile_response_parser::OpaCompilerResponseParser, rego_exp::rego_exp::RegoExp, rego_types::rego_types::{RegoRuleOption, RegoValue}
     };
 
     pub struct RegoRule {
-        name: String,
-        full_name: String,
-        is_default: bool,
-        value: RegoValue,
-        expressions: Vec<RegoExp>,
-        is_matched: bool,
-        is_complete_evaluated: bool,
-        parser: OpaCompilerResponseParser,
+        pub name: String,
+        pub full_name: String,
+        pub is_default: bool,
+        pub value: RegoValue,
+        pub expressions: Vec<RegoExp>,
+        pub is_matched: bool,
+        pub is_complete_evaluated: bool,
+        pub parser: OpaCompilerResponseParser,
     }
+
     impl Clone for RegoRule {
         fn clone(&self) -> Self {
             RegoRule {
@@ -25,13 +24,13 @@ pub mod rego_rule {
                 expressions: self.expressions.clone(),
                 is_matched: self.is_matched,
                 is_complete_evaluated: self.is_complete_evaluated,
-                parser: self.parser.clone(),
+                parser: self.parser.clone()
             }
         }
     }
 
     impl RegoRule {
-        pub fn new(options: RegoRuleOption) -> RegoRule {
+        pub fn new(options: RegoRuleOption) -> Result<RegoRule, String> {
             if options.name.is_none() {
                 panic!("Rule name cannot be null")
             }
@@ -41,7 +40,7 @@ pub mod rego_rule {
             if options.parser.is_none() {
                 panic!("Parser cannot be undefined.")
             }
-            return RegoRule {
+            return Ok(RegoRule {
                 is_complete_evaluated: false,
                 name: options.name.unwrap_or_else(|| "".to_string()),
                 full_name: options.full_name.unwrap_or_else(|| "".to_string()),
@@ -50,7 +49,7 @@ pub mod rego_rule {
                 expressions: options.expressions.unwrap_or_else(|| Vec::new()),
                 is_matched: false,
                 parser: options.parser.unwrap(),
-            };
+            });
         }
 
         pub fn evaluate(&self) {

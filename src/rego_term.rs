@@ -1,5 +1,6 @@
 pub mod rego_term {
     use crate::{
+        opa_compile_response_parser::opa_compile_response_parser::OpaCompilerResponseParser,
         rego_ref::rego_ref::RegoRef,
         rego_types::rego_types::{RegoTermValue, RegoValue},
     };
@@ -75,19 +76,28 @@ pub mod rego_term {
             }
         }
 
-        pub fn parse_from_data(data: RegoTerm) -> RegoTerm {
-            match data {
-                RegoTerm { kind, value, .. } => {
-                    return RegoTerm {
-                        kind,
-                        value,
-                        ..data
-                    }
-                }
-                _ => panic!("Error parsing RegoTerm"),
-            }
-            if data.kind == "ref" {
-                let r = RegoRef::parse_from_data(data.value);
+        pub fn parse_from_data(
+            data: RegoTerm,
+            parser: OpaCompilerResponseParser,
+        ) -> Result<RegoTerm, String> {
+            if data.kind.to_string() == "ref" {
+                // Todo: This should be the value of the next return
+                // let r = RegoRef::parse_from_data(data.value);
+                return Ok(RegoTerm {
+                    kind: data.kind,
+                    value: data.value,
+                    parser,
+                    raw_kind: data.raw_kind,
+                });
+            } else if data.kind.to_string() == "var" {
+                Ok(RegoTerm {
+                    kind: data.kind,
+                    value: data.value,
+                    parser,
+                    ..data
+                })
+            } else {
+                panic!("Error")
             }
         }
 
@@ -164,17 +174,22 @@ pub mod rego_term {
         }
 
         pub fn get_value(&self) -> Option<RegoValue> {
-            match &self.value {
-                RegoTermValue::Value(v) => Some(v.clone()),
-                _ => {
-                    let is_operator = self.is_operator();
-                    if is_operator {
-                        return None;
-                    }
+            let is_ref = self.is_ref();
+            if !is_ref {
+                match &self.value {
+                    RegoTermValue::Value(v) => return Some(v.clone()),
+                    _ => return None,
+                }
+            } else {
+                let is_operator = self.is_operator();
+                if is_operator {
+                    return None;
+                } else {
                     let full_name = self.full_ref_string();
-                    let result = self.parser.complete_rule_results[&full_name];
-                    if is_some(result) {
-                        returl.value
+                    let result = self.parser.complete_rules_results.get(&full_name);
+                    match result {
+                        Some(r) => return Some(r.value.clone()),
+                        None => return None,
                     }
                 }
             }
