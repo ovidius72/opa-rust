@@ -1,6 +1,7 @@
 pub mod rego_exp {
     use crate::{
-        rego_term::rego_term::{OpaCompilerResponseParser, RegoTerm},
+        opa_compile_response_parser::opa_compile_response_parser::OpaCompilerResponseParser,
+        rego_term::rego_term::RegoTerm,
         rego_types::rego_types::{RegoTermValue, RegoValue},
         rego_utils::rego_utils::{ExpressionData, ExpressionDataTermEnum},
     };
@@ -53,12 +54,14 @@ pub mod rego_exp {
                     term_data = l;
                 }
                 _ => {
-                    panic!("Invalid term falling back to default unimplemented [RegoExpr parse_from_data]");
+                    panic!(
+                        "Invalid term falling back to default unimplemented [RegoExpr parse_from_data]"
+                    );
                 }
             }
             let terms: Vec<RegoTerm> = term_data
                 .iter()
-                .map(|&t| RegoTerm::parse_from_data(t, parser).unwrap())
+                .map(|t| RegoTerm::parse_from_data(t.clone(), parser.clone()).unwrap())
                 .collect();
 
             let exp = RegoExp {

@@ -12,7 +12,9 @@ pub mod rego_types {
         None,
         Number(i8),
         Any(Vec<String>),
+        Array(Vec<Box<RegoValue>>),
         Record(HashMap<String, String>),
+        Object(HashMap<String, Box<RegoValue>>),
     }
 
     impl std::fmt::Debug for RegoValue {
@@ -35,6 +37,8 @@ pub mod rego_types {
                 RegoValue::Number(n) => RegoValue::Number(*n),
                 RegoValue::Any(v) => RegoValue::Any(v.clone()),
                 RegoValue::Record(r) => RegoValue::Record(r.clone()),
+                RegoValue::Object(o) => RegoValue::Object(o.clone()),
+                RegoValue::Array(a) => RegoValue::Array(a.clone()),
             }
         }
     }

@@ -1,6 +1,8 @@
 pub mod rego_rule {
     use crate::{
-        opa_compile_response_parser::opa_compile_response_parser::OpaCompilerResponseParser, rego_exp::rego_exp::RegoExp, rego_types::rego_types::{RegoRuleOption, RegoValue}
+        opa_compile_response_parser::opa_compile_response_parser::OpaCompilerResponseParser,
+        rego_exp::rego_exp::RegoExp,
+        rego_types::rego_types::{RegoRuleOption, RegoValue}
     };
 
     pub struct RegoRule {
