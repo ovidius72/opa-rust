@@ -75,7 +75,7 @@ pub mod rego_exp {
             Ok(exp)
         }
 
-        fn evaluate(&self) -> Result<RegoExp, String> {
+        pub fn evaluate(&mut self) -> Result<RegoExp, String> {
             match self.terms.len() {
                 0 => {
                     self.is_complete_evaluated = true;
@@ -90,16 +90,16 @@ pub mod rego_exp {
                             self.is_complete_evaluated = true;
                             self.value = v;
                             self.is_negated = false;
-                            return Ok(*self);
+                            return Ok(self.clone());
                         }
-                        None => return Ok(*self),
+                        None => return Ok(self.clone()),
                     }
                 }
                 3 => {
                     let (operator, operands) = self.to_operator_operands_vec();
                     let idx = operands.iter().position(|i| i.is_ref());
                     if !idx.is_some() {
-                        return Ok(*self);
+                        return Ok(self.clone());
                     } else {
                         let operands_values = operands
                             .iter()
@@ -125,14 +125,14 @@ pub mod rego_exp {
                         }
                         self.is_complete_evaluated = true;
                         self.value = RegoValue::Boolean(value);
-                        return Ok(*self);
+                        return Ok(self.clone());
                     }
                 }
                 _ => {
                     return Err("Invalid rego expression. unknown number of terms".to_string());
                 }
             }
-            Ok(*self)
+            Ok(self.clone())
         }
         fn to_operator_operands_vec(&self) -> (String, Vec<RegoTerm>) {
             if self.terms.len() != 3 {
